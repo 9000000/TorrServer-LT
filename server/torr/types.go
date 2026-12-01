@@ -9,6 +9,7 @@ package torr
 
 import (
 	"bytes"
+	"encoding/base32"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -41,6 +42,18 @@ func (h Hash) IsZero() bool {
 func (h Hash) MarshalText() ([]byte, error) { return []byte(h.HexString()), nil }
 
 func (h *Hash) UnmarshalText(b []byte) error {
+	// A 32-character base32 btih is a legal info hash too: libtorrent accepts it
+	// from magnet links, so a torrent added that way must also be found by that
+	// spelling through the API.
+	if len(b) == 32 {
+		var dec [20]byte
+		n, err := base32.StdEncoding.Decode(dec[:], bytes.ToUpper(b))
+		if err != nil || n != len(dec) {
+			return fmt.Errorf("torr.Hash: bad base32: %w", err)
+		}
+		copy(h[:], dec[:])
+		return nil
+	}
 	if len(b) != 40 {
 		return fmt.Errorf("torr.Hash: bad hex length %d (want 40)", len(b))
 	}
@@ -60,8 +73,8 @@ func NewHashFromHex(s string) Hash {
 	return h
 }
 
-// ParseHash parses an exact 40-char hex info-hash string and rejects
-// malformed or all-zero hashes (upstream #941).
+// ParseHash parses a 40-char hex or 32-char base32 info-hash string and rejects
+// malformed or all-zero hashes (upstream #941, MatriX.151).
 func ParseHash(s string) (Hash, bool) {
 	s = strings.TrimSpace(s)
 	var h Hash
