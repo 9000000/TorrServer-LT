@@ -268,15 +268,32 @@ func newSessionToken() string {
 	return fmt.Sprintf("%x", time.Now().UnixNano())
 }
 
+var externalTrackExts = map[string]bool{
+	// Subtitle formats
+	".srt": true, ".ass": true, ".ssa": true, ".vtt": true,
+	".sub": true, ".idx": true, ".smi": true, ".ttml": true,
+	// External audio track formats (exclude playlists like .m3u/.pls and video containers)
+	".mka": true, ".ac3": true, ".eac3": true, ".dts": true,
+	".aac": true, ".flac": true, ".mp3": true, ".ogg": true,
+	".opus": true, ".wav": true, ".m4a": true, ".thd": true,
+}
+
+func isExternalTrack(path string) bool {
+	return externalTrackExts[strings.ToLower(filepath.Ext(path))]
+}
+
 func findFileNamesakes(files []*state.TorrentFileStat, file *state.TorrentFileStat) []*state.TorrentFileStat {
-	// find files with the same name in torrent
+	// Match against the filename only (not parent folder names) and accept only
+	// audio/subtitle tracks, so .url/.nfo/.txt extras in a matching folder are never
+	// attached as VLC input-slaves.
 	name := filepath.Base(strings.TrimSuffix(file.Path, filepath.Ext(file.Path)))
 	var namesakes []*state.TorrentFileStat
 	for _, f := range files {
-		if containsName(f.Path, name) { // external tracks always include name of videofile
-			if f != file { // exclude itself
-				namesakes = append(namesakes, f)
-			}
+		if f == file || !isExternalTrack(f.Path) {
+			continue
+		}
+		if containsName(filepath.Base(f.Path), name) {
+			namesakes = append(namesakes, f)
 		}
 	}
 	return namesakes

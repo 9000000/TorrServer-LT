@@ -3,8 +3,6 @@ package api
 import (
 	"errors"
 	"net/http"
-	"strconv"
-	"strings"
 
 	"github.com/gin-gonic/gin"
 
@@ -85,20 +83,7 @@ func play(c *gin.Context) {
 		return
 	}
 
-	// Explicit positive file index always wins; fall back to movie/single-file
-	// default only when indexStr is non-numeric or non-positive.
-	index := -1
-	if ind, err := strconv.Atoi(indexStr); err == nil && ind > 0 {
-		index = ind
-	} else if strings.Contains(strings.ToLower(tor.Category), "movie") {
-		index = 1
-	} else if len(tor.Files()) == 1 {
-		if st := tor.Status(); len(st.FileStats) == 1 {
-			index = st.FileStats[0].Id
-		} else {
-			index = 1
-		}
-	}
+	index := resolveFileIndex(tor, indexStr, "")
 	if index == -1 { // if file index not set and play file exec
 		abortWithJSONError(c, http.StatusBadRequest, errors.New("file \"index\" is wrong"))
 		return

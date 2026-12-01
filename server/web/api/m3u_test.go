@@ -6,12 +6,14 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/gin-contrib/location/v2"
 	"github.com/gin-gonic/gin"
 
 	sets "server/settings"
+	"server/torr/state"
 	"server/web/sslcerts"
 )
 
@@ -139,5 +141,47 @@ func TestMediaBaseEndpoint(t *testing.T) {
 	sets.HttpAuth = true
 	if w := get(); w.Code != http.StatusUnauthorized {
 		t.Errorf("without credentials: %d, want 401", w.Code)
+	}
+}
+
+func TestFindFileNamesakesExcludesNonTrackFilesAndFolderMatches(t *testing.T) {
+	video := &state.TorrentFileStat{
+		Id:   1,
+		Path: "Movie (2026) [1080p]/Movie (2026) [1080p].mkv",
+	}
+	files := []*state.TorrentFileStat{
+		video,
+		{Id: 2, Path: "Movie (2026) [1080p]/Canal Oficial de Telegram !!!.url"},
+		{Id: 3, Path: "Movie (2026) [1080p]/WolfTorrent.url"},
+		{Id: 4, Path: "Movie (2026) [1080p]/Movie (2026) [1080p].url"},
+		{Id: 5, Path: "Movie (2026) [1080p]/Movie (2026) [1080p].nfo"},
+		{Id: 6, Path: "Movie (2026) [1080p]/Subs/Movie (2026) [1080p].spa.srt"},
+		{Id: 7, Path: "Movie (2026) [1080p]/Audio/Movie (2026) [1080p].rus.mka"},
+		{Id: 8, Path: "Movie (2026) [1080p]/Movie (2026) [1080p].Sample.mkv"},
+	}
+
+	got := findFileNamesakes(files, video)
+	if len(got) != 2 {
+		t.Fatalf("findFileNamesakes returned %d items, want 2: %+v", len(got), got)
+	}
+	if got[0].Id != 6 || got[1].Id != 7 {
+		t.Fatalf("got IDs [%d, %d], want [6, 7]", got[0].Id, got[1].Id)
+	}
+
+	st := &state.TorrentStatus{
+		Hash: "f120b2a2f4623e82a5e69f32e3f3c5054e48f606",
+		FileStats: []*state.TorrentFileStat{
+			video,
+			files[1],
+			files[2],
+			files[5],
+		},
+	}
+	m3u := getM3uList(st, "http://127.0.0.1:8090", false, "")
+	if strings.Contains(m3u, ".url") {
+		t.Errorf("M3U unexpectedly included .url file in input-slave:\n%s", m3u)
+	}
+	if !strings.Contains(m3u, "#EXTVLCOPT:input-slave=http://127.0.0.1:8090/stream/") || !strings.Contains(m3u, "index=6&play") {
+		t.Errorf("M3U missing valid subtitle track in input-slave:\n%s", m3u)
 	}
 }

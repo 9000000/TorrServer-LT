@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"server/log"
 	"server/torrshash"
+	coreutils "server/utils"
 	"strconv"
 	"strings"
 
@@ -178,21 +179,7 @@ func stream(c *gin.Context) {
 		c.Status(200) // only set status, not return
 	}
 
-	// Explicit positive file index always wins; fall back to movie/single-file
-	// default only when indexStr is empty or non-positive.
-	index := -1
-	catLower := strings.ToLower(tor.Category)
-	if ind, err := strconv.Atoi(indexStr); err == nil && ind > 0 {
-		index = ind
-	} else if strings.Contains(catLower, "movie") || strings.Contains(strings.ToLower(category), "movie") {
-		index = 1
-	} else if len(tor.Files()) == 1 {
-		if st := tor.Status(); len(st.FileStats) == 1 {
-			index = st.FileStats[0].Id
-		} else {
-			index = 1
-		}
-	}
+	index := resolveFileIndex(tor, indexStr, category)
 	if index == -1 && play { // if file index not set and play file exec
 		abortWithJSONError(c, http.StatusBadRequest, errors.New("\"index\" is empty or wrong"))
 		return
@@ -240,6 +227,38 @@ func stream(c *gin.Context) {
 		tor.Stream(index, c.Request, c.Writer)
 		return
 	}
+}
+
+// resolveFileIndex resolves the requested 1-based file index, falling back to
+// the movie default, single-file torrent, or sole playable media file when a
+// single video/audio is accompanied by non-media files (e.g. .url or .nfo).
+func resolveFileIndex(tor *torr.Torrent, indexStr, category string) int {
+	if tor == nil {
+		return resolveFileIndexFromStatus(nil, "", 0, indexStr, category)
+	}
+	return resolveFileIndexFromStatus(tor.Status(), tor.Category, len(tor.Files()), indexStr, category)
+}
+
+func resolveFileIndexFromStatus(st *state.TorrentStatus, torCategory string, totalFiles int, indexStr, category string) int {
+	if ind, err := strconv.Atoi(indexStr); err == nil && ind > 0 {
+		return ind
+	}
+	if strings.Contains(strings.ToLower(torCategory), "movie") ||
+		strings.Contains(strings.ToLower(category), "movie") {
+		return 1
+	}
+	if totalFiles == 1 {
+		if st != nil && len(st.FileStats) == 1 {
+			return st.FileStats[0].Id
+		}
+		return 1
+	}
+	if st != nil {
+		if playable := coreutils.GetPlayableFiles(*st); len(playable) == 1 {
+			return playable[0].Id
+		}
+	}
+	return -1
 }
 
 // shouldPreloadOnPlay reports whether a /stream play request is an initial
@@ -368,21 +387,7 @@ func streamNoAuth(c *gin.Context) {
 		return
 	}
 
-	// Explicit positive file index always wins; fall back to movie/single-file
-	// default only when indexStr is empty or non-positive.
-	index := -1
-	catLower := strings.ToLower(tor.Category)
-	if ind, err := strconv.Atoi(indexStr); err == nil && ind > 0 {
-		index = ind
-	} else if strings.Contains(catLower, "movie") || strings.Contains(strings.ToLower(category), "movie") {
-		index = 1
-	} else if len(tor.Files()) == 1 {
-		if st := tor.Status(); len(st.FileStats) == 1 {
-			index = st.FileStats[0].Id
-		} else {
-			index = 1
-		}
-	}
+	index := resolveFileIndex(tor, indexStr, category)
 	if index == -1 && play { // if file index not set and play file exec
 		abortWithJSONError(c, http.StatusBadRequest, errors.New("\"index\" is empty or wrong"))
 		return
