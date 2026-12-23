@@ -1,6 +1,6 @@
 # TorrServer MCP
 
-[![GitHub License](https://img.shields.io/github/license/trinity-aml/TorrServer-LT)](https://github.com/trinity-aml/TorrServer-LT/blob/master/LICENSE)
+[![GitHub License](https://img.shields.io/github/license/9000000/TorrServer-LT)](https://github.com/9000000/TorrServer-LT/blob/dev/LICENSE)
 
 Ported from upstream [YouROK/TorrServer](https://github.com/YouROK/TorrServer) (MatriX.144).
 

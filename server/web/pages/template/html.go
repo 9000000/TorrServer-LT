@@ -127,8 +127,8 @@ var Staticjs26a4a435bchunkjs []byte
 //go:embed pages/static/js/2.6a4a435b.chunk.js.LICENSE.txt
 var Staticjs26a4a435bchunkjsLICENSEtxt []byte
 
-//go:embed pages/static/js/main.9e52051f.chunk.js
-var Staticjsmain9e52051fchunkjs []byte
+//go:embed pages/static/js/main.0503ab36.chunk.js
+var Staticjsmain0503ab36chunkjs []byte
 
 //go:embed pages/static/js/runtime-main.5ed86a79.js
 var Staticjsruntimemain5ed86a79js []byte

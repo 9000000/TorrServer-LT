@@ -6,7 +6,7 @@ import (
 
 func RouteWebPages(route gin.IRouter) {
 	route.GET("/", func(c *gin.Context) {
-		serve(c, Indexhtml, `"bbf7b82a1e2c99ca52cf0cb75c1e8d3e"`, "text/html; charset=utf-8", false)
+		serve(c, Indexhtml, `"5627eabad737716f6c6168901ba13345"`, "text/html; charset=utf-8", false)
 	})
 
 	route.GET("/apple-splash-1125-2436.jpg", func(c *gin.Context) {
@@ -114,7 +114,7 @@ func RouteWebPages(route gin.IRouter) {
 	})
 
 	route.GET("/asset-manifest.json", func(c *gin.Context) {
-		serve(c, Assetmanifestjson, `"5a140cd8ac8ec5badb6c3a788f868297"`, "application/json", false)
+		serve(c, Assetmanifestjson, `"4838da6ee0ec04caeaa7fabf82fbe23b"`, "application/json", false)
 	})
 
 	route.GET("/browserconfig.xml", func(c *gin.Context) {
@@ -146,7 +146,7 @@ func RouteWebPages(route gin.IRouter) {
 	})
 
 	route.GET("/index.html", func(c *gin.Context) {
-		serve(c, Indexhtml, `"bbf7b82a1e2c99ca52cf0cb75c1e8d3e"`, "text/html; charset=utf-8", false)
+		serve(c, Indexhtml, `"5627eabad737716f6c6168901ba13345"`, "text/html; charset=utf-8", false)
 	})
 
 	route.GET("/logo.png", func(c *gin.Context) {
@@ -173,8 +173,8 @@ func RouteWebPages(route gin.IRouter) {
 		serve(c, Staticjs26a4a435bchunkjsLICENSEtxt, `"9c4a958bc09e18ebd8a6506ecc2d412e"`, "text/plain; charset=utf-8", true)
 	})
 
-	route.GET("/static/js/main.9e52051f.chunk.js", func(c *gin.Context) {
-		serve(c, Staticjsmain9e52051fchunkjs, `"4cf264be76a02a7d406d589a5c0fabcf"`, "application/javascript; charset=utf-8", true)
+	route.GET("/static/js/main.0503ab36.chunk.js", func(c *gin.Context) {
+		serve(c, Staticjsmain0503ab36chunkjs, `"14f6b75f5e463409be3af80199a169a2"`, "application/javascript; charset=utf-8", true)
 	})
 
 	route.GET("/static/js/runtime-main.5ed86a79.js", func(c *gin.Context) {

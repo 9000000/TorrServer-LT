@@ -1,11 +1,11 @@
 # TorrServer Telegram Bot
 
-[![GitHub License](https://img.shields.io/github/license/YouROK/TorrServer)](https://github.com/YouROK/TorrServer/blob/master/LICENSE)
-[![TorrServer Integrated](https://img.shields.io/badge/TorrServer-integrated-blue)](https://github.com/YouROK/TorrServer)
+[![GitHub License](https://img.shields.io/github/license/9000000/TorrServer-LT)](https://github.com/9000000/TorrServer-LT/blob/dev/LICENSE)
+[![TorrServer Integrated](https://img.shields.io/badge/TorrServer-integrated-blue)](https://github.com/9000000/TorrServer-LT)
 
 ## Introduction
 
-Telegram bot for managing [TorrServer](https://github.com/YouROK/TorrServer) — add torrents, stream, search, and control the server directly from Telegram.
+Telegram bot for managing [TorrServer-LT](https://github.com/9000000/TorrServer-LT) (fork of [YouROK/TorrServer](https://github.com/YouROK/TorrServer)) — add torrents, stream, search, and control the server directly from Telegram.
 
 ## Features
 

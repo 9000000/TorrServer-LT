@@ -46,8 +46,8 @@ isAuthUser=""
 isAuthPass=""
 
 # Constants
-readonly REPO_URL="https://github.com/trinity-aml/TorrServer-LT"
-readonly REPO_API_URL="https://api.github.com/repos/trinity-aml/TorrServer-LT"
+readonly REPO_URL="https://github.com/9000000/TorrServer-LT"
+readonly REPO_API_URL="https://api.github.com/repos/9000000/TorrServer-LT"
 # Cap on a release API body we read into memory, so a wrong URL answering with
 # something huge cannot fill it.
 readonly API_MAX_BYTES=$((2 * 1024 * 1024))
